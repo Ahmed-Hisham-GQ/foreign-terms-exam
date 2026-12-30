@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مصطلحات أجنبية - بصمجة ليلة الامتحان</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Arabic Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bgDark: '#0b0f19',
+            cardDark: '#131a2a',
+            borderDark: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      text-align: left;
+    }
+    .blur-answer .answer-blur {
+      filter: blur(7px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .blur-answer .answer-blur:hover,
+    .blur-answer .answer-blur.revealed {
+      filter: blur(0);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #022c22;
+      font-weight: 800;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-bgDark text-slate-100 pb-16">
+
+  <!-- Sticky Header & Navigation -->
+  <header class="sticky top-0 z-50 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-3">
+      <!-- Top Row: Title + Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-black text-lg shadow-md">
+            ⚡
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold leading-tight text-white">
+              مصطلحات أجنبية <span class="text-emerald-400">- بصمجة ليلة الامتحان</span>
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-400">الفرقة الثالثة - نظم المعلومات الإدارية | تشوف الكلمة -> تختار فوراً</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Hide/Show Answers Toggle -->
+          <button id="toggleBlurBtn" onclick="toggleBlurAnswers()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-1.5 cursor-pointer">
+            <span id="blurIcon">🙈</span>
+            <span id="blurText">إخفاء الإجابات</span>
+          </button>
+          <!-- Reviewed Counter -->
+          <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 text-xs font-bold text-slate-200">
+            <span>التقدم:</span>
+            <span id="progressText" class="text-emerald-400">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs Navigation -->
+      <nav class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <button onclick="switchTab('mcq')" id="tab-mcq"
+          class="tab-btn tab-active shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/70 text-slate-300 hover:text-white transition cursor-pointer">
+          🔥 رادار الـ MCQ
+        </button>
+        <button onclick="switchTab('tf')" id="tab-tf"
+          class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/70 text-slate-300 hover:text-white transition cursor-pointer">
+          ⚡ بصمجة الصح والغلط
+        </button>
+        <button onclick="switchTab('idioms')" id="tab-idioms"
+          class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/70 text-slate-300 hover:text-white transition cursor-pointer">
+          🎭 بصمجة الـ Idioms
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz"
+          class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/70 text-slate-300 hover:text-white transition cursor-pointer">
+          ⏱️ كويز الـ 5 دقائق
+        </button>
+      </nav>
+
+      <!-- Live Search Bar (hidden on Quiz tab) -->
+      <div id="searchContainer" class="mt-2.5 relative">
+        <input id="searchInput" type="text" oninput="handleSearch()"
+          placeholder="ابحث بأي كلمة إنجليزي أو عربي (مثلاً: stress, sponsor, FALSE, boat)..."
+          class="w-full bg-slate-900/90 border border-slate-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 rounded-xl px-4 py-2 pr-10 text-xs sm:text-sm text-white placeholder-slate-500 outline-none transition" />
+        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+        <button id="clearSearchBtn" onclick="clearSearch()"
+          class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold cursor-pointer">
+          مسح ✕
+        </button>
+      </div>
+    </div>
+    <!-- Progress bar line -->
+    <div class="w-full h-1 bg-slate-800">
+      <div id="progressBar" class="h-full bg-gradient-to-l from-emerald-400 to-cyan-400 transition-all duration-300" style="width: 25%"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-5">
+
+    <!-- Quick Tip Banner -->
+    <div class="mb-5 p-3 rounded-2xl bg-gradient-to-r from-amber-500/10 via-slate-900 to-emerald-500/10 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-slate-300">
+        <span class="text-amber-400 text-base">💡</span>
+        <span><strong>خطة الـ 10 دقايق:</strong> دقيقتين <span class="text-amber-300">MCQ</span> ← دقيقتين <span class="text-rose-300">False</span> ← دقيقتين <span class="text-cyan-300">Idioms</span> ← 4 دقايق <span class="text-emerald-300">الكويز</span>.</span>
+      </div>
+      <span class="text-[11px] text-slate-400">اضغط على أي إجابة لو مفعل وضع الإخفاء</span>
+    </div>
+
+    <!-- ==================== TAB 1: MCQ RADAR ==================== -->
+    <section id="section-mcq" class="tab-section fade-in">
+      <!-- Category Quick Filter Chips -->
+      <div id="mcqFilters" class="flex flex-wrap gap-2 mb-4">
+        <button onclick="filterMCQ('all')" class="mcq-chip active-chip px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 cursor-pointer">الكل</button>
+        <button onclick="filterMCQ('comm')" class="mcq-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Communication & Projects</button>
+        <button onclick="filterMCQ('stakeholders')" class="mcq-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Stakeholders</button>
+        <button onclick="filterMCQ('decision')" class="mcq-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Decision Making</button>
+        <button onclick="filterMCQ('stress')" class="mcq-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Stress</button>
+        <button onclick="filterMCQ('negotiation')" class="mcq-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Negotiation</button>
+        <button onclick="filterMCQ('change')" class="mcq-chip px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Change</button>
+      </div>
+
+      <div id="mcqGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 2: TRUE / FALSE ==================== -->
+    <section id="section-tf" class="tab-section hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- FALSE ZONE -->
+        <div class="rounded-2xl border border-rose-500/30 bg-rose-950/15 p-3.5 sm:p-4">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-rose-500/20">
+            <h2 class="text-base font-black text-rose-400 flex items-center gap-2">
+              <span>❌</span> جمل = FALSE على طول (مصائد الامتحان)
+            </h2>
+            <span id="falseCount" class="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">14</span>
+          </div>
+          <div id="falseList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- TRUE ZONE -->
+        <div class="rounded-2xl border border-emerald-500/30 bg-emerald-950/15 p-3.5 sm:p-4">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-emerald-500/20">
+            <h2 class="text-base font-black text-emerald-400 flex items-center gap-2">
+              <span>✅</span> جمل = TRUE على طول
+            </h2>
+            <span id="trueCount" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">24</span>
+          </div>
+          <div id="trueList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: IDIOMS ==================== -->
+    <section id="section-idioms" class="tab-section hidden fade-in">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-cyan-300">🎭 بصمجة الـ Idioms (أهم تعبيرات في كلمة واحدة)</h2>
+        <span id="idiomCount" class="px-2.5 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold">32 تعبير</span>
+      </div>
+      <div id="idiomsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 4: RAPID-FIRE QUIZ ==================== -->
+    <section id="section-quiz" class="tab-section hidden fade-in">
+      <div class="max-w-2xl mx-auto">
+        <!-- Quiz Header Card -->
+        <div class="rounded-2xl bg-cardDark border border-slate-800 p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-white">⏱️ اختبار سرعة (كويز الـ 5 دقائق)</h2>
+            <p class="text-xs text-slate-400">20 سؤال عشوائي من أهم أنماط الامتحان (MCQ + True/False)</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-center">
+              <div class="text-[11px] text-slate-400">النتيجة</div>
+              <div class="text-lg font-black text-emerald-400"><span id="quizScore">0</span> / <span id="quizTotal">20</span></div>
+            </div>
+            <button onclick="restartQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white cursor-pointer">
+              🔄 إعادة الكويز
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="quizCard" class="rounded-2xl bg-cardDark border border-slate-700/80 p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <span id="quizTypeBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">MCQ</span>
+            <span class="text-xs font-bold text-slate-400">سؤال <span id="quizCurrentNum" class="text-white">1</span> من <span id="quizTotalNum">20</span></span>
+          </div>
+
+          <p id="quizQuestionText" class="ltr block text-base sm:text-lg font-bold text-white mb-5 leading-relaxed"></p>
+
+          <div id="quizOptions" class="grid grid-cols-1 gap-2.5"></div>
+
+          <div id="quizFeedback" class="hidden mt-4 p-3 rounded-xl text-sm font-bold text-center"></div>
+
+          <div class="mt-5 flex justify-end">
+            <button id="quizNextBtn" onclick="nextQuizQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition cursor-pointer">
+              السؤال التالي ←
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Result Card -->
+        <div id="quizResultCard" class="hidden rounded-2xl bg-cardDark border border-emerald-500/40 p-6 text-center shadow-xl">
+          <div class="text-5xl mb-3" id="resultEmoji">🏆</div>
+          <h3 class="text-2xl font-black text-white mb-1">خلصت البصمجة يا بطل!</h3>
+          <p class="text-slate-400 text-sm mb-4">جبت <span id="finalScore" class="text-emerald-400 font-black text-xl">0</span> من <span class="font-bold text-white">20</span></p>
+          <p id="resultMessage" class="text-sm font-bold text-amber-300 mb-5"></p>
+          <button onclick="restartQuiz()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">
+            جرب مرة تانية 🔄
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- No Search Results -->
+    <div id="noResults" class="hidden text-center py-12 text-slate-400">
+      <div class="text-4xl mb-2">🔍</div>
+      <p class="font-bold">مفيش نتائج مطابقة للبحث ده..</p>
+    </div>
+
+  </main>
+
+  <script>
+    // ==================== DATA ====================
+    const mcqData = [
+      // Communication & Projects
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Internal customers', a: 'The employees', note: 'العملاء الداخليين = الموظفين' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Project information must be ... to everyone', a: 'Communicated', note: 'لازم تتوصل للجميع' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Effective communication is a ... tool', a: 'Vital', note: 'أداة حيوية' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Good business communication is', a: 'Simple and easily understood', note: 'بسيط وسهل الفهم' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Good communication creates', a: 'A team with shared goals', note: 'فريق بأهداف مشتركة' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Important to ... effectively in negotiation/any place', a: 'Communicate', note: 'التواصل بفعالية' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Important for project teams to ... requirements of stakeholders', a: 'Know / Determine', note: 'معرفة / تحديد المتطلبات' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Responsible for ALL technical designs', a: 'Technical leader', note: 'التصميمات الفنية = القائد الفني' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Responsible for overall program costs & profitability', a: 'Project manager', note: 'التكاليف والربحية = مدير المشروع' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Responsible for FUNDING of the project & its success', a: 'Project sponsor', note: 'التمويل Funding = الراعي Sponsor' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Responsible for managing organizational circumstances / coordinating resources', a: 'Managers', note: 'تنسيق الموارد = المديرون' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Responsible for performing the work', a: 'Workforce', note: 'تنفيذ العمل = القوى العاملة' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Correct any mistake', a: 'Privately', note: 'في السر/لوحده (مش in public!)' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Set the tone for workplace by being', a: 'Positive', note: 'خليك إيجابي' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Make morale / oral offers a', a: 'Priority', note: 'أولوية' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Transparency and honesty important to', a: 'Build trust', note: 'بناء الثقة' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Micromanaging is', a: 'Not trust', note: 'مش ثقة في الموظفين' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Most important factor in a potential job', a: 'Flexibility (84%)', note: 'المرونة لـ 84% من الآباء العاملين' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Set achievable goals / Small goals', a: 'Motivate them to achieve bigger goals', note: 'بتحفزهم للأهداف الأكبر' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Team members lack motivation because', a: 'All answers are true', note: 'مزايا/تقدير/ملل' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Offer promotions, bonuses, reward points to', a: 'Encourage employees', note: 'تشجيع الموظفين' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'When employees suggest new ideas', a: 'Support and encourage the ideas', note: 'ادعمهم وشجعهم' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Displeased customers share', a: 'Their bad experience', note: 'تجربتهم السيئة' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Unhappy customers', a: 'Discuss and solve the problem', note: 'ناقش وحل المشكلة' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Keep customers happy', a: 'By listening to their suggestions', note: 'اسمع اقتراحاتهم' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Strong customer relationships', a: 'Excellent customer service', note: 'خدمة عملاء ممتازة' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Good customer communication leads to', a: 'Greater satisfaction and loyalty', note: 'رضا وولاء أكبر' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Result of conversion process', a: 'Output', note: 'المخرجات' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Products are', a: 'Goods and services', note: 'سلع وخدمات' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Ability to outperform others', a: 'Competitive advantage', note: 'الميزة التنافسية' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'External resource approach indicators', a: 'Stock price and profitability', note: 'سعر السهم والربحية' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Diversity in work', a: 'Different religions, qualifications, nationalities', note: 'اختلاف وتنوع' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'What factors contribute to our style', a: 'All of the above', note: 'جينات/ثقافة/خبرة/خلفية' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Percentage of fit with one style', a: '40-60%', note: 'احفظ الرقم 40-60%' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Value creation takes place at ... stages', a: 'Five', note: '5 مراحل' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Implemented means', a: 'Put into action', note: 'وضعه موضع التنفيذ' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Goals mean', a: 'What you are trying to achieve', note: 'اللي بتحاول تحققه' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Converting decision into action requires ... questions', a: 'Answering', note: 'الإجابة على الأسئلة' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Decision tree is a map of the ... solution', a: 'Possible', note: 'الحل الممكن' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Manage your time', a: 'Effectively', note: 'بفعالية' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Support your team is a ... action', a: 'Positive', note: 'تصرف إيجابي' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'English / Nice words / Customer / Leadership training', a: 'Important', note: 'مهم' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Pupil must be', a: 'Active', note: 'نشط' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Customers ... explain company policies', a: 'Must', note: 'حسب بصمجة الملزمة: Must' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'Employers and workers must work', a: 'Together', note: 'معاً' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'You must ... for the exam', a: 'Study', note: 'تذاكر (عقبالنا!)' },
+      { cat: 'comm', catLabel: 'Comm & Projects', q: 'The second year in your academy means', a: '2 (انتبه: في خطأ مطبعي بالملزمة كاتب 4 في صفحة و2 في صفحة)', note: 'الصح منطقياً 2' },
+
+      // Stakeholders
+      { cat: 'stakeholders', catLabel: 'Stakeholders', q: 'Own the organization / own shares / direct claim', a: 'Shareholders / Stockholders', note: 'يمتلك أسهم = مساهمين' },
+      { cat: 'stakeholders', catLabel: 'Stakeholders', q: 'Do NOT own + WORK in it (Employees, Managers, Workforce)', a: 'Inside / Internal stakeholders', note: 'بيشتغلوا جواها = داخليين' },
+      { cat: 'stakeholders', catLabel: 'Stakeholders', q: 'Do NOT own + NOT employed + have interest (Government, Suppliers, Customers)', a: 'Outside / External stakeholders', note: 'لا يملك ولا يعمل = خارجيين' },
+      { cat: 'stakeholders', catLabel: 'Stakeholders', q: 'Inside stakeholders include EXCEPT', a: 'Customers', note: 'أو Suppliers / Government' },
+
+      // Decision Making
+      { cat: 'decision', catLabel: 'Decision Making', q: '1st step in decision-making', a: 'Classifying / Mark the problem', note: 'تصنيف / تحديد المشكلة' },
+      { cat: 'decision', catLabel: 'Decision Making', q: '4th step in decision-making', a: 'Make decision (MCQ p.39) / Choose best alternative (Table p.3)', note: 'في سؤال الـ MCQ الإجابة Make decision' },
+      { cat: 'decision', catLabel: 'Decision Making', q: 'Most time-consuming step', a: 'Putting it into effect', note: 'التنفيذ هو الأكثر استهلاكاً للوقت' },
+      { cat: 'decision', catLabel: 'Decision Making', q: 'Effective executives make', a: 'Few important decisions', note: 'قرارات قليلة ومهمة' },
+
+      // Stress Management
+      { cat: 'stress', catLabel: 'Stress', q: 'Stress types', a: 'Positive and negative', note: 'إيجابي وسلبي' },
+      { cat: 'stress', catLabel: 'Stress', q: 'Eustress', a: 'Positive stress / Exciting project', note: 'ضغط إيجابي محفز' },
+      { cat: 'stress', catLabel: 'Stress', q: 'Distress', a: 'Negative stress / Pressure & inability to cope', note: 'ضغط سلبي' },
+      { cat: 'stress', catLabel: 'Stress', q: 'Cost of stress to INDIVIDUALS', a: 'Physical (dizziness, sweating), psychological and behavioural', note: 'جسدي ونفسي وسلوكي' },
+      { cat: 'stress', catLabel: 'Stress', q: 'Cost of stress to ORGANIZATIONS', a: 'Increased conflicts / Decreased productivity / Lost working days', note: 'صراعات / قلة إنتاجية / أيام ضائعة' },
+      { cat: 'stress', catLabel: 'Stress', q: 'Work-life balance', a: 'Professional and social roles', note: 'الأدوار المهنية والاجتماعية' },
+      { cat: 'stress', catLabel: 'Stress', q: 'Help employees manage stress & work-life balance', a: 'Efficiently reduce stress', note: 'بيقلل الضغط بكفاءة' },
+      { cat: 'stress', catLabel: 'Stress', q: 'Key aspect of managing yourself', a: 'Managing time effectively and setting priorities', note: 'إدارة الوقت والأولويات' },
+
+      // Negotiation
+      { cat: 'negotiation', catLabel: 'Negotiation', q: 'Negotiation involves', a: 'Two or more people finding an acceptable solution to a shared problem', note: 'اتنين أو أكتر يحلوا مشكلة مشتركة' },
+      { cat: 'negotiation', catLabel: 'Negotiation', q: 'Types of negotiation', a: 'Formal and informal', note: 'رسمي وغير رسمي' },
+      { cat: 'negotiation', catLabel: 'Negotiation', q: 'Informal negotiation example', a: 'Convincing a client to accept a late delivery', note: 'إقناع عميل بتأخير التسليم' },
+      { cat: 'negotiation', catLabel: 'Negotiation', q: 'Preparing information for negotiation is', a: 'Critical', note: 'حاسم / ضروري جداً' },
+      { cat: 'negotiation', catLabel: 'Negotiation', q: 'Most important part of preparation', a: 'Practice', note: 'التدريب والممارسة' },
+      { cat: 'negotiation', catLabel: 'Negotiation', q: 'Before negotiation, think about', a: 'The best and worst outcomes', note: 'أفضل وأسوأ نتيجة' },
+      { cat: 'negotiation', catLabel: 'Negotiation', q: 'Key point for successful negotiation', a: 'Building value and being articulate', note: 'بناء القيمة والتعبير بوضوح' },
+      { cat: 'negotiation', catLabel: 'Negotiation', q: 'NOT a key skill for good negotiator', a: 'Strong leadership skills', note: 'القيادة القوية مش ضمن مهاراتهم بالملزمة' },
+      { cat: 'negotiation', catLabel: 'Negotiation', q: 'NOT part of 5 points for successful negotiation', a: 'Focus on winning every argument', note: 'مش تكسب كل جدال' },
+      { cat: 'negotiation', catLabel: 'Negotiation', q: 'NOT a characteristic of successful negotiation', a: 'Focusing only on personal gain', note: 'المكسب الشخصي فقط' },
+
+      // Change
+      { cat: 'change', catLabel: 'Change', q: 'Resistance for organizational change', a: 'Is not all bad', note: 'مش كلها وحشة (أداة feedback)' },
+      { cat: 'change', catLabel: 'Change', q: 'Active resistance', a: 'Most negative / sabotage / outspoken', note: 'نشطة = تخريب واعتراض علني' },
+      { cat: 'change', catLabel: 'Change', q: 'Passive resistance', a: 'Dislike quietly / look for new job', note: 'سلبية = زعلان في صمت' },
+      { cat: 'change', catLabel: 'Change', q: 'Poorly performing companies change', a: 'Easier than successful companies', note: 'لأن الأداء العالي يسبب ثقة مفرطة' },
+    ];
+
+    const falseData = [
+      'Using fancy tools and systems alone can ensure business success.',
+      'Micromanaging builds trust among employees.',
+      'Flexibility in the workplace is less important than salary for most working parents.',
+      'Employees should only have big goals to stay motivated.',
+      'Achievable goals reduce employee motivation.',
+      'Suppliers are the most important inside stakeholders.',
+      'All stakeholders have same technologies capacities.',
+      'Communication nowadays is in one format only.',
+      'Poor performance = high performance.',
+      'It isn\'t important to demonstrate strong leadership.',
+      'Classifying the problem is the second step of decision-making process.',
+      'Once a problem has been classified it is easy to be solved.',
+      'Goals aren\'t one of the eight factors to consider in advance.',
+      'The effective decision itself isn\'t based on the highest level of conceptual understanding.'
+    ];
+
+    const trueData = [
+      'Giving employees a noble purpose can increase their motivation.',
+      'Testing new ideas can benefit both employees and the business.',
+      'Transparency helps in building trust within the team.',
+      'Effective executives do not make a great many decisions. They concentrate on what is important.',
+      'Government is one of the outside stakeholders.',
+      'Quality is more important than quantity.',
+      'A decision is a choice made from available alternatives.',
+      'Resistance to change is a valuable feedback tool.',
+      'Formal and informal negotiations take a part in our life.',
+      'Training is an important part of organizational change success.',
+      'To manage change in organizations you must plan carefully.',
+      'There are two types of stakeholders: internal and external.',
+      'Open doors with your employees = keep the lines of communication open.',
+      'Resistance to change sometimes is a positive force.',
+      'The technical leader is responsible for all the technical aspects of the project.',
+      'Training for new jobs is important.',
+      'A road map means helping your employees to understand the next steps.',
+      'The project manager must have a clear understanding of the work to be able to communicate well with employees.',
+      'The plan of the organization defines the roles of persons involved in it.',
+      'The project manager has more detailed communications than the project sponsor.',
+      'Project information must be communicated to everyone involved using available technology.',
+      'A lack of communication in the organization would cause serious problems.',
+      'When you are working with people, much of your time is spent in negotiation.',
+      'Communications management plan sets the communications framework for the project.'
+    ];
+
+    const idiomsData = [
+      { id: 'Make a long story short', ans: 'Tell something briefly', ar: 'باختصار' },
+      { id: 'That is the last straw', ans: 'My patience has run out', ar: 'فاض الكيل' },
+      { id: 'Miss the boat', ans: 'It is too late', ar: 'فات الأوان' },
+      { id: 'Spill the beans', ans: 'Give away a secret', ar: 'يفشي السر' },
+      { id: 'It isn\'t rocket science', ans: 'It isn\'t complicated', ar: 'مش معقد' },
+      { id: 'Get out of hand', ans: 'Out of control', ar: 'خرج عن السيطرة' },
+      { id: 'So far, so good', ans: 'Things are going well so far', ar: 'الأمور تمام لحد دلوقتي' },
+      { id: 'Your guess is as good as mine', ans: 'I have no idea', ar: 'معرفش' },
+      { id: 'It is a piece of cake', ans: 'It is easy', ar: 'سهل جداً' },
+      { id: 'The devil is in the details', ans: 'Problems hidden / Distance is important', ar: 'المشاكل في التفاصيل' },
+      { id: 'Don\'t put all your eggs in one basket', ans: 'Too risky', ar: 'مخاطرة كبيرة' },
+      { id: 'Better late than never', ans: 'Better to arrive late than not at all', ar: 'متأخر أحسن من مفيش' },
+      { id: 'The early bird gets the worm', ans: 'Goodness in early work', ar: 'البدري بيكسب' },
+      { id: 'Good things come to those who wait', ans: 'Patience', ar: 'الصبر مفتاح الفرج' },
+      { id: 'Saving for a rainy day', ans: 'Saving money for later', ar: 'ادخار لوقت الحاجة' },
+      { id: 'The ball is in your court', ans: 'It is your decision', ar: 'القرار لك' },
+      { id: 'Live and learn', ans: 'Gain wisdom from mistakes', ar: 'نتعلم من أخطائنا' },
+      { id: 'A bird in the hand is worth two in the bush', ans: 'Better to have something guaranteed', ar: 'عصفور في اليد' },
+      { id: 'Break the ice', ans: 'Make people feel more comfortable', ar: 'اكسر التوتر' },
+      { id: 'Actions speak louder than words', ans: 'What people do > say', ar: 'الأفعال أبلغ من الأقوال' },
+      { id: 'Costs an arm and a leg', ans: 'Very expensive', ar: 'غالي جداً' },
+      { id: 'Don\'t cry over spilt milk', ans: 'Avoid complaining about what can\'t be fixed', ar: 'لا تبكِ على اللبن المسكوب' },
+      { id: 'Give someone the cold shoulder', ans: 'Ignore someone', ar: 'يتجاهل شخص' },
+      { id: 'Ignorance is bliss', ans: 'Knowing less can be better', ar: 'عدم المعرفة راحة' },
+      { id: 'Every dog has his day', ans: 'Everyone gets a chance at least once', ar: 'الفرصة بتيجي للكل' },
+      { id: 'You can catch more flies with honey than vinegar', ans: 'Get what you want by being nice', ar: 'باللطف تكسب' },
+      { id: 'You can lead a horse to water...', ans: 'Can\'t force someone to make the right decision', ar: 'مفيش إجبار' },
+      { id: 'You can\'t make an omelet without breaking eggs', ans: 'Always a cost to achieving something', ar: 'كل حاجة ليها تمن' },
+      { id: 'Weather the storm', ans: 'Go through something difficult', ar: 'تخطي الشدائد' },
+      { id: 'It takes two to tango', ans: 'Both parties are responsible', ar: 'المسؤولية على الاتنين' },
+      { id: 'How the boss leads, the rest will follow', ans: 'Act like the boss and be positive', ar: 'القدوة الإيجابية' },
+      { id: 'English expressions make your English sound like a', ans: 'Native accent', ar: 'لهجة أصلية' },
+    ];
+
+    const quizQuestions = [
+      { type: 'MCQ', q: 'Internal customers indicate to:', options: ['Suppliers', 'The employees', 'Government', 'Customers'], ans: 1 },
+      { type: 'MCQ', q: 'Who is responsible for FUNDING of the project and its success?', options: ['Project manager', 'Technical leader', 'Project sponsor', 'Workforce'], ans: 2 },
+      { type: 'MCQ', q: 'Who is responsible for ALL technical designs?', options: ['Technical leader', 'Project sponsor', 'Project manager', 'Managers'], ans: 0 },
+      { type: 'MCQ', q: 'You must correct any mistake:', options: ['In public', 'Privately', 'Never', 'Via email only'], ans: 1 },
+      { type: 'T/F', q: 'Micromanaging builds trust among employees.', options: ['TRUE', 'FALSE'], ans: 1 },
+      { type: 'T/F', q: 'Suppliers are the most important inside stakeholders.', options: ['TRUE', 'FALSE'], ans: 1 },
+      { type: 'MCQ', q: 'What is "eustress"?', options: ['Negative stress', 'Burnout', 'Positive stress', 'Turnover'], ans: 2 },
+      { type: 'MCQ', q: '"Miss the boat" means:', options: ['It is easy', 'It is too late', 'Tell something briefly', 'My patience has run out'], ans: 1 },
+      { type: 'MCQ', q: '"Spill the beans" means:', options: ['Give away a secret', 'Out of control', 'Too risky', 'I have no idea'], ans: 0 },
+      { type: 'T/F', q: 'Resistance to change is a valuable feedback tool.', options: ['TRUE', 'FALSE'], ans: 0 },
+      { type: 'T/F', q: 'Classifying the problem is the second step of decision-making process.', options: ['TRUE', 'FALSE'], ans: 1 },
+      { type: 'MCQ', q: 'The most important part of preparation for negotiation is:', options: ['Speaking', 'Practice', 'Ignoring outcomes', 'Listening only'], ans: 1 },
+      { type: 'MCQ', q: 'Before negotiation begins, negotiators should think about:', options: ['Only the best outcome', 'Only the worst outcome', 'The best and worst outcomes', 'Personal gain only'], ans: 2 },
+      { type: 'MCQ', q: '"That is the last straw" means:', options: ['Things are going well', 'My patience has run out', 'Very expensive', 'Ignore someone'], ans: 1 },
+      { type: 'T/F', q: 'Achievable goals reduce employee motivation.', options: ['TRUE', 'FALSE'], ans: 1 },
+      { type: 'T/F', q: 'Government is one of the outside stakeholders.', options: ['TRUE', 'FALSE'], ans: 0 },
+      { type: 'MCQ', q: 'What is the result of the conversion process?', options: ['Input', 'Output', 'Feedback', 'Control'], ans: 1 },
+      { type: 'MCQ', q: 'People who do NOT own the organization, do NOT work in it, but have interest are:', options: ['Inside stakeholders', 'Shareholders', 'Outside stakeholders', 'Managers'], ans: 2 },
+      { type: 'MCQ', q: '"Costs an arm and a leg" means:', options: ['Very cheap', 'Very expensive', 'Out of control', 'Easy'], ans: 1 },
+      { type: 'T/F', q: 'Effective executives do not make a great many decisions. They concentrate on what is important.', options: ['TRUE', 'FALSE'], ans: 0 },
+    ];
+
+    // ==================== STATE ====================
+    let currentTab = 'mcq';
+    let currentMCQCat = 'all';
+    let blurMode = false;
+    let visitedTabs = new Set(['mcq']);
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderMCQ() {
+      const grid = document.getElementById('mcqGrid');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      let filtered = mcqData.filter(item => {
+        const matchCat = currentMCQCat === 'all' || item.cat === currentMCQCat;
+        const matchQuery = !query ||
+          item.q.toLowerCase().includes(query) ||
+          item.a.toLowerCase().includes(query) ||
+          item.note.toLowerCase().includes(query) ||
+          item.catLabel.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="rounded-2xl bg-cardDark border border-slate-800 hover:border-amber-500/40 p-3.5 transition flex flex-col justify-between gap-2.5 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-amber-300 border border-slate-700">${item.catLabel}</span>
+            <span class="text-[11px] text-slate-400 text-left">${item.note}</span>
+          </div>
+          <div class="ltr font-bold text-sm text-amber-200 leading-snug">${item.q}</div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+            <span class="text-emerald-400 font-black text-sm shrink-0">←</span>
+            <span class="answer-blur ltr px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-extrabold text-sm w-full"
+              onclick="this.classList.toggle('revealed')">${item.a}</span>
+          </div>
+        </div>
+      `).join('');
+
+      toggleNoResults(filtered.length === 0 && currentTab === 'mcq');
+    }
+
+    function renderTF() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const fFiltered = falseData.filter(s => !query || s.toLowerCase().includes(query) || 'false'.includes(query) || 'غلط'.includes(query));
+      const tFiltered = trueData.filter(s => !query || s.toLowerCase().includes(query) || 'true'.includes(query) || 'صح'.includes(query));
+
+      document.getElementById('falseCount').textContent = fFiltered.length;
+      document.getElementById('trueCount').textContent = tFiltered.length;
+
+      document.getElementById('falseList').innerHTML = fFiltered.map((s, i) => `
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-rose-500/25 flex items-start justify-between gap-2.5">
+          <div class="flex items-start gap-2">
+            <span class="text-rose-400 font-black text-xs mt-0.5">${i + 1}.</span>
+            <span class="ltr text-xs sm:text-sm font-semibold text-slate-100 leading-relaxed">${s}</span>
+          </div>
+          <span class="answer-blur shrink-0 px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[11px] font-black border border-rose-500/30"
+            onclick="this.classList.toggle('revealed')">FALSE</span>
+        </div>
+      `).join('');
+
+      document.getElementById('trueList').innerHTML = tFiltered.map((s, i) => `
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-emerald-500/25 flex items-start justify-between gap-2.5">
+          <div class="flex items-start gap-2">
+            <span class="text-emerald-400 font-black text-xs mt-0.5">${i + 1}.</span>
+            <span class="ltr text-xs sm:text-sm font-semibold text-slate-100 leading-relaxed">${s}</span>
+          </div>
+          <span class="answer-blur shrink-0 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[11px] font-black border border-emerald-500/30"
+            onclick="this.classList.toggle('revealed')">TRUE</span>
+        </div>
+      `).join('');
+
+      toggleNoResults(fFiltered.length === 0 && tFiltered.length === 0 && currentTab === 'tf');
+    }
+
+    function renderIdioms() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = idiomsData.filter(item =>
+        !query ||
+        item.id.toLowerCase().includes(query) ||
+        item.ans.toLowerCase().includes(query) ||
+        item.ar.toLowerCase().includes(query)
+      );
+      document.getElementById('idiomCount').textContent = `${filtered.length} تعبير`;
+
+      document.getElementById('idiomsGrid').innerHTML = filtered.map(item => `
+        <div class="rounded-2xl bg-cardDark border border-cyan-500/20 hover:border-cyan-400/50 p-3.5 transition flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="ltr font-extrabold text-sm text-cyan-300 leading-snug">${item.id}</span>
+            <span class="shrink-0 text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">${item.ar}</span>
+          </div>
+          <div class="pt-2 border-t border-slate-800/80 flex items-center gap-2">
+            <span class="text-emerald-400 font-black text-xs">←</span>
+            <span class="answer-blur ltr text-xs sm:text-sm font-bold text-emerald-300"
+              onclick="this.classList.toggle('revealed')">${item.ans}</span>
+          </div>
+        </div>
+      `).join('');
+
+      toggleNoResults(filtered.length === 0 && currentTab === 'idioms');
+    }
+
+    function toggleNoResults(show) {
+      document.getElementById('noResults').classList.toggle('hidden', !show);
+    }
+
+    // ==================== INTERACTIONS ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      visitedTabs.add(tab);
+      updateProgress();
+
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`section-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active'));
+      document.getElementById(`tab-${tab}`).classList.add('tab-active');
+
+      document.getElementById('searchContainer').classList.toggle('hidden', tab === 'quiz');
+      toggleNoResults(false);
+
+      if (tab === 'mcq') renderMCQ();
+      if (tab === 'tf') renderTF();
+      if (tab === 'idioms') renderIdioms();
+    }
+
+    function filterMCQ(cat) {
+      currentMCQCat = cat;
+      document.querySelectorAll('.mcq-chip').forEach(chip => {
+        chip.classList.remove('bg-amber-400', 'text-slate-950');
+        chip.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      event.target.classList.remove('bg-slate-800', 'text-slate-300');
+      event.target.classList.add('bg-amber-400', 'text-slate-950');
+      renderMCQ();
+    }
+
+    function handleSearch() {
+      const val = document.getElementById('searchInput').value;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+      if (currentTab === 'mcq') renderMCQ();
+      if (currentTab === 'tf') renderTF();
+      if (currentTab === 'idioms') renderIdioms();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      handleSearch();
+    }
+
+    function toggleBlurAnswers() {
+      blurMode = !blurMode;
+      document.body.classList.toggle('blur-answer', blurMode);
+      document.querySelectorAll('.answer-blur').forEach(el => el.classList.remove('revealed'));
+      document.getElementById('blurIcon').textContent = blurMode ? '👁️' : '🙈';
+      document.getElementById('blurText').textContent = blurMode ? 'إظهار الإجابات' : 'إخفاء الإجابات';
+    }
+
+    function updateProgress() {
+      const pct = Math.round((visitedTabs.size / 4) * 100);
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressText').textContent = `${pct}%`;
+    }
+
+    // ==================== QUIZ LOGIC ====================
+    function loadQuizQuestion() {
+      const q = quizQuestions[quizIdx];
+      quizAnswered = false;
+
+      document.getElementById('quizCurrentNum').textContent = quizIdx + 1;
+      document.getElementById('quizTotalNum').textContent = quizQuestions.length;
+      document.getElementById('quizTotal').textContent = quizQuestions.length;
+      document.getElementById('quizScore').textContent = quizScore;
+
+      const badge = document.getElementById('quizTypeBadge');
+      badge.textContent = q.type;
+      badge.className = q.type === 'MCQ'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30'
+        : 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+
+      document.getElementById('quizQuestionText').textContent = q.q;
+      document.getElementById('quizFeedback').classList.add('hidden');
+      document.getElementById('quizNextBtn').classList.add('hidden');
+
+      const optsDiv = document.getElementById('quizOptions');
+      optsDiv.innerHTML = q.options.map((opt, idx) => `
+        <button onclick="selectQuizOption(${idx})" id="opt-${idx}"
+          class="ltr w-full text-left px-4 py-3 rounded-xl border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-sm font-bold text-slate-100 transition cursor-pointer">
+          ${opt}
+        </button>
+      `).join('');
+    }
+
+    function selectQuizOption(idx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = quizQuestions[quizIdx];
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.remove('hidden');
+
+      if (idx === q.ans) {
+        quizScore++;
+        document.getElementById('quizScore').textContent = quizScore;
+        document.getElementById(`opt-${idx}`).classList.add('!bg-emerald-500/25', '!border-emerald-400', '!text-emerald-200');
+        feedback.className = 'mt-4 p-3 rounded-xl text-sm font-bold text-center bg-emerald-500/15 border border-emerald-500/30 text-emerald-300';
+        feedback.textContent = '✅ برافو عليك! بصمجة صح 100%';
+      } else {
+        document.getElementById(`opt-${idx}`).classList.add('!bg-rose-500/25', '!border-rose-400', '!text-rose-200');
+        document.getElementById(`opt-${q.ans}`).classList.add('!bg-emerald-500/25', '!border-emerald-400', '!text-emerald-200');
+        feedback.className = 'mt-4 p-3 rounded-xl text-sm font-bold text-center bg-rose-500/15 border border-rose-500/30 text-rose-300';
+        feedback.textContent = `❌ غلطة بسيطة! الإجابة الصح هي: ${q.options[q.ans]}`;
+      }
+
+      document.getElementById('quizNextBtn').classList.remove('hidden');
+      document.getElementById('quizNextBtn').textContent =
+        quizIdx === quizQuestions.length - 1 ? 'عرض النتيجة النهائية 🏆' : 'السؤال التالي ←';
+    }
+
+    function nextQuizQuestion() {
+      if (quizIdx < quizQuestions.length - 1) {
+        quizIdx++;
+        loadQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    function showQuizResult() {
+      document.getElementById('quizCard').classList.add('hidden');
+      const resCard = document.getElementById('quizResultCard');
+      resCard.classList.remove('hidden');
+      document.getElementById('finalScore').textContent = quizScore;
+
+      const msg = document.getElementById('resultMessage');
+      const emoji = document.getElementById('resultEmoji');
+      if (quizScore >= 17) {
+        emoji.textContent = '🏆';
+        msg.textContent = 'أنت جاهز تقفل الامتحان إن شاء الله! عاااش!';
+      } else if (quizScore >= 12) {
+        emoji.textContent = '🔥';
+        msg.textContent = 'مستوى ممتاز جداً! راجع الغلطات بس وهتعديها بسهولة.';
+      } else {
+        emoji.textContent = '💪';
+        msg.textContent = 'خد لفة سريعة على رادار الـ MCQ والـ False وجرب الكويز تاني!';
+      }
+    }
+
+    function restartQuiz() {
+      quizIdx = 0;
+      quizScore = 0;
+      document.getElementById('quizResultCard').classList.add('hidden');
+      document.getElementById('quizCard').classList.remove('hidden');
+      loadQuizQuestion();
+    }
+
+    // ==================== INIT ====================
+    window.onload = () => {
+      renderMCQ();
+      renderTF();
+      renderIdioms();
+      loadQuizQuestion();
+    };
+  </script>
+</body>
+</html>
